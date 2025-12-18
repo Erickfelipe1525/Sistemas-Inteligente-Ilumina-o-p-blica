@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Iluminação Pública Inteligente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ===== CSS ATUALIZADO ===== -->
+    <style>
+        :root {
+            --primary-dark: #0a1a2d;
+            --primary-blue: #1a3a5f;
+            --accent-blue: #2d7dd2;
+            --light-blue: #4da1ff;
+            --glow-yellow: #ffd700;
+            --glow-white: #f8f9fa;
+            --glow-low: #a0d2ff;
+            --glow-medium: #6eb5ff;
+            --glow-high: #ffaa00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(42, 83, 135, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(42, 83, 135, 0.1) 0%, transparent 20%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--glow-white);
+        }
+
+        .container {
+            background: linear-gradient(145deg, rgba(26, 58, 95, 0.9), rgba(10, 26, 45, 0.95));
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(45, 125, 210, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(77, 161, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--glow-low), var(--glow-medium), var(--glow-high));
+            z-index: 2;
+        }
+
+        h2 {
+            color: var(--glow-white);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(77, 161, 255, 0.4);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h2 i {
+            color: var(--glow-yellow);
+            text-shadow: 0 0 15px var(--glow-yellow);
+            animation: pulse 2s infinite alternate;
+        }
+
+        .description {
+            text-align: center;
+            color: #b8d4ff;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #b8d4ff;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 18px;
+            background: rgba(10, 26, 45, 0.7);
+            border: 2px solid rgba(77, 161, 255, 0.3);
+            border-radius: 12px;
+            color: var(--glow-white);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(77, 161, 255, 0.5);
+            background: rgba(10, 26, 45, 0.9);
+        }
+
+        input::placeholder {
+            color: #6b8bb3;
+        }
+
+        .lamp-visualization {
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .lamp {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--glow-low);
+            box-shadow: 
+                0 0 30px var(--glow-low),
+                inset 0 5px 15px rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 2;
+            transition: all 0.5s ease;
+        }
+
+        .lamp::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 20px;
+            background: #2d3748;
+            border-radius: 0 0 5px 5px;
+        }
+
+        .light-beam {
+            position: absolute;
+            bottom: 0;
+            width: 200px;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, rgba(160, 210, 255, 0.2));
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            z-index: 1;
+            transition: all 0.5s ease;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(to right, var(--accent-blue), var(--light-blue));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(45, 125, 210, 0.4);
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(45, 125, 210, 0.6);
+            background: linear-gradient(to right, var(--light-blue), var(--accent-blue));
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(10, 26, 45, 0.7);
+            border-radius: 15px;
+            border-left: 4px solid var(--accent-blue);
+            transition: all 0.5s ease;
+            text-align: center;
+        }
+
+        #resultado {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--glow-white);
+            margin-bottom: 10px;
+            min-height: 30px;
+        }
+
+        #status {
+            font-size: 16px;
+            color: #b8d4ff;
+            font-style: italic;
+            min-height: 24px;
+        }
+
+        .intensity-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 0 10px;
+        }
+
+        .intensity-level {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 0 5px;
+            background: rgba(10, 26, 45, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .intensity-level.active {
+            background: rgba(45, 125, 210, 0.3);
+            box-shadow: 0 0 10px rgba(77, 161, 255, 0.3);
+        }
+
+        .intensity-level .level-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .intensity-level .level-desc {
+            font-size: 12px;
+            color: #8fa8d1;
+        }
+
+        .footer-note {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b8bb3;
+            border-top: 1px solid rgba(77, 161, 255, 0.2);
+            padding-top: 15px;
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0% { opacity: 0.8; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        @keyframes glow-low {
+            0%, 100% { box-shadow: 0 0 30px var(--glow-low); }
+            50% { box-shadow: 0 0 40px var(--glow-low); }
+        }
+
+        @keyframes glow-medium {
+            0%, 100% { box-shadow: 0 0 30px var(--glow-medium); }
+            50% { box-shadow: 0 0 50px var(--glow-medium); }
+        }
+
+        @keyframes glow-high {
+            0%, 100% { box-shadow: 0 0 30px var(--glow-high); }
+            50% { box-shadow: 0 0 60px var(--glow-high), 0 0 90px rgba(255, 170, 0, 0.3); }
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+                margin: 10px;
+            }
+            
+            h2 {
+                font-size: 24px;
+            }
+            
+            input, button {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== HTML ATUALIZADO ===== -->
+    <div class="container">
+        <h2><i class="fas fa-lightbulb"></i> Sistema Inteligente de Iluminação</h2>
+        
+        <p class="description">
+            Sistema automático que ajusta a intensidade da iluminação pública 
+            conforme o movimento de pessoas na praça.
+        </p>
+        
+        <div class="input-group">
+            <label for="pessoas"><i class="fas fa-users"></i> Digite a quantidade de pessoas na praça:</label>
+            <input type="number" id="pessoas" placeholder="Ex: 25" min="0">
+        </div>
+        
+        <div class="lamp-visualization">
+            <div class="lamp" id="lamp"></div>
+            <div class="light-beam" id="lightBeam"></div>
+        </div>
+        
+        <button onclick="iniciarSistema()">
+            <i class="fas fa-bolt"></i> Analisar Intensidade
+        </button>
+        
+        <div class="intensity-indicator">
+            <div class="intensity-level" id="level-low">
+                <div class="level-name">Baixa</div>
+                <div class="level-desc">0-15 pessoas</div>
+            </div>
+            <div class="intensity-level" id="level-medium">
+                <div class="level-name">Média</div>
+                <div class="level-desc">16-30 pessoas</div>
+            </div>
+            <div class="intensity-level" id="level-high">
+                <div class="level-name">Máxima</div>
+                <div class="level-desc">31+ pessoas</div>
+            </div>
+        </div>
+        
+        <div class="result-container">
+            <p id="resultado"></p>
+            <p id="status"></p>
+        </div>
+        
+        <div class="footer-note">
+            <i class="fas fa-leaf"></i> Sistema eficiente que economiza energia conforme a necessidade
+        </div>
+    </div>
+
+    <!-- ===== JavaScript (MANTIDO IGUAL) ===== -->
+    <script>
+        // 🔹 FUNÇÃO PRINCIPAL
+        // É chamada quando o usuário clica no botão
+        function iniciarSistema() {
+            let quantidade = obterQuantidadePessoas();
+
+            if (quantidade === null) {
+                mostrarErro();
+                return;
+            }
+
+            let intensidade = calcularIntensidade(quantidade);
+            mostrarResultado(intensidade);
+            atualizarVisualizacaoLampada(intensidade);
+            atualizarIndicadorIntensidade(intensidade);
+        }
+
+        // 🔹 FUNÇÃO 1
+        // Pega o valor digitado e valida
+        function obterQuantidadePessoas() {
+            let valor = document.getElementById("pessoas").value;
+
+            if (valor === "" || valor < 0) {
+                return null;
+            }
+
+            return Number(valor);
+        }
+
+        // 🔹 FUNÇÃO 2
+        // Decide a intensidade da iluminação
+        function calcularIntensidade(pessoas) {
+            if (pessoas > 30) {
+                return "máxima";
+            } else if (pessoas > 15) {
+                return "média";
+            } else {
+                return "baixa";
+            }
+        }
+
+        // 🔹 FUNÇÃO 3
+        // Mostra o resultado final na tela
+        function mostrarResultado(intensidade) {
+            let resultado = document.getElementById("resultado");
+            let status = document.getElementById("status");
+
+            if (intensidade === "máxima") {
+                resultado.innerText = "Iluminação em potência máxima.";
+                status.innerText = "Praça muito movimentada.";
+
+            } else if (intensidade === "média") {
+                resultado.innerText = "Iluminação em potência média.";
+                status.innerText = "Movimento moderado na praça.";
+
+            } else {
+                resultado.innerText = "Iluminação em potência baixa.";
+                status.innerText = "Pouco movimento na praça.";
+            }
+        }
+
+        // 🔹 FUNÇÃO 4
+        // Mostra mensagem de erro
+        function mostrarErro() {
+            document.getElementById("resultado").innerText = "Digite um número válido de pessoas.";
+            document.getElementById("status").innerText = "";
+            atualizarVisualizacaoLampada("erro");
+            atualizarIndicadorIntensidade("nenhum");
+        }
+
+        // 🔹 FUNÇÃO ADICIONAL 1
+        // Atualiza a visualização da lâmpada
+        function atualizarVisualizacaoLampada(intensidade) {
+            const lamp = document.getElementById("lamp");
+            const lightBeam = document.getElementById("lightBeam");
+            
+            // Remove todas as animações anteriores
+            lamp.style.animation = "";
+            lightBeam.style.opacity = "0.7";
+            
+            if (intensidade === "máxima") {
+                lamp.style.background = "var(--glow-high)";
+                lamp.style.boxShadow = "0 0 30px var(--glow-high)";
+                lamp.style.animation = "glow-high 1.5s infinite alternate";
+                lightBeam.style.background = "linear-gradient(to bottom, transparent, rgba(255, 170, 0, 0.3))";
+                lightBeam.style.opacity = "0.9";
+                lightBeam.style.height = "120px";
+                lightBeam.style.width = "250px";
+                
+            } else if (intensidade === "média") {
+                lamp.style.background = "var(--glow-medium)";
+                lamp.style.boxShadow = "0 0 30px var(--glow-medium)";
+                lamp.style.animation = "glow-medium 2s infinite alternate";
+                lightBeam.style.background = "linear-gradient(to bottom, transparent, rgba(110, 181, 255, 0.25))";
+                lightBeam.style.opacity = "0.8";
+                lightBeam.style.height = "100px";
+                lightBeam.style.width = "220px";
+                
+            } else if (intensidade === "baixa") {
+                lamp.style.background = "var(--glow-low)";
+                lamp.style.boxShadow = "0 0 30px var(--glow-low)";
+                lamp.style.animation = "glow-low 2.5s infinite alternate";
+                lightBeam.style.background = "linear-gradient(to bottom, transparent, rgba(160, 210, 255, 0.2))";
+                lightBeam.style.opacity = "0.7";
+                lightBeam.style.height = "80px";
+                lightBeam.style.width = "200px";
+                
+            } else {
+                // Estado de erro
+                lamp.style.background = "#ff4757";
+                lamp.style.boxShadow = "0 0 20px #ff4757";
+                lightBeam.style.background = "linear-gradient(to bottom, transparent, rgba(255, 71, 87, 0.2))";
+                lightBeam.style.opacity = "0.5";
+            }
+        }
+
+        // 🔹 FUNÇÃO ADICIONAL 2
+        // Atualiza o indicador de intensidade ativa
+        function atualizarIndicadorIntensidade(intensidade) {
+            // Remove a classe 'active' de todos os níveis
+            document.getElementById("level-low").classList.remove("active");
+            document.getElementById("level-medium").classList.remove("active");
+            document.getElementById("level-high").classList.remove("active");
+            
+            // Adiciona a classe 'active' ao nível correto
+            if (intensidade === "baixa") {
+                document.getElementById("level-low").classList.add("active");
+            } else if (intensidade === "média") {
+                document.getElementById("level-medium").classList.add("active");
+            } else if (intensidade === "máxima") {
+                document.getElementById("level-high").classList.add("active");
+            }
+        }
+
+        // Inicialização: configura a lâmpada no estado inicial
+        window.onload = function() {
+            atualizarVisualizacaoLampada("baixa");
+            atualizarIndicadorIntensidade("nenhum");
+        };
+    </script>
+
+</body>
+</html>
